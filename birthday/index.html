@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dina Birthday 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pinyon+Script&family=Fredoka+One&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      background:#f06292;
+      font-family:'Great Vibes',cursive;
+      overflow:hidden;
+      width:100vw;height:100vh;
+      display:flex;align-items:center;justify-content:center;
+    }
+    canvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+    #scene{
+      position:relative;z-index:1;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      width:100%;height:100%;
+      gap:0;
+    }
+    #cakeWrap{
+      position:relative;
+      width:160px;height:180px;
+      margin-bottom:10px;
+      cursor:pointer;
+    }
+    .bday-text{
+      font-family:'Great Vibes',cursive;
+      font-size:clamp(2.2rem,6vw,3.2rem);
+      color:#b71c1c;
+      text-align:center;
+      line-height:1.3;
+      text-shadow:1px 2px 4px rgba(0,0,0,0.15);
+      margin-top:10px;
+    }
+    .name-text{
+      font-family:'Pinyon Script',cursive;
+      font-size:clamp(2.8rem,8vw,4.2rem);
+      color:#b71c1c;
+      text-align:center;
+      line-height:1;
+      text-shadow:1px 2px 6px rgba(0,0,0,0.15);
+    }
+    #countWrap{
+      margin-top:18px;
+      text-align:center;
+    }
+    #countLabel{
+      font-family:'Great Vibes',cursive;
+      font-size:1.3rem;
+      color:#7b1fa2;
+    }
+    #countNum{
+      font-family:'Great Vibes',cursive;
+      font-size:5rem;
+      color:#b71c1c;
+      line-height:1;
+      transition:transform .2s;
+    }
+    #blowBtn{
+      display:none;
+      margin-top:15px;
+      padding:14px 40px;
+      font-family:'Great Vibes',cursive;
+      font-size:1.6rem;
+      background:#b71c1c;
+      color:#fff;
+      border:none;border-radius:50px;
+      cursor:pointer;
+      box-shadow:0 4px 20px rgba(183,28,28,0.4);
+      transition:transform .2s;
+    }
+    #blowBtn:hover{transform:scale(1.05);}
+    #wishSection{
+      display:none;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+      margin-top:15px;
+      animation:fadeUp .8s ease forwards;
+    }
+    #wishSection.show{display:flex;}
+    #wishSection h2{
+      font-family:'Great Vibes',cursive;
+      font-size:2rem;color:#7b1fa2;
+    }
+    #wishInput{
+      width:280px;min-height:80px;
+      background:rgba(255,255,255,0.5);
+      border:2px solid #e91e63;
+      border-radius:15px;
+      padding:12px 15px;
+      font-family:'Great Vibes',cursive;
+      font-size:1.2rem;
+      color:#880e4f;
+      resize:none;outline:none;
+    }
+    #wishInput::placeholder{color:rgba(136,14,79,0.5);}
+    #sendBtn{
+      padding:12px 35px;
+      font-family:'Great Vibes',cursive;
+      font-size:1.4rem;
+      background:#e91e63;color:#fff;
+      border:none;border-radius:50px;cursor:pointer;
+      box-shadow:0 4px 15px rgba(233,30,99,0.4);
+    }
+    #wishDone{
+      display:none;
+      font-family:'Great Vibes',cursive;
+      font-size:1.8rem;color:#7b1fa2;
+      text-align:center;
+      animation:fadeUp .8s ease forwards;
+    }
+    #musicBtn{
+      position:fixed;bottom:20px;right:20px;
+      width:48px;height:48px;border-radius:50%;
+      background:#b71c1c;color:#fff;
+      border:none;font-size:1.3rem;cursor:pointer;
+      box-shadow:0 4px 15px rgba(183,28,28,0.4);
+      display:flex;align-items:center;justify-content:center;
+      z-index:999;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+    /* PAGE 2 */
+    #page2{
+      display:none;
+      position:fixed;inset:0;
+      background:linear-gradient(135deg,#fff9c4 0%,#fce4ec 25%,#e1f5fe 50%,#f3e5f5 75%,#e8f5e9 100%);
+      background-size:400% 400%;
+      animation:gradientShift 8s ease infinite;
+      overflow-y:auto;
+      z-index:100;
+      flex-direction:column;
+      align-items:center;
+      padding-bottom:60px;
+    }
+    @keyframes gradientShift{
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+    #page2.show{display:flex;}
+    .bunting{width:100%;height:60px;position:relative;overflow:hidden;}
+    .bunting svg{width:100%;height:60px;}
+    .hb-wrap{text-align:center;margin-top:10px;position:relative;}
+    .hb-happy{
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(3.5rem,15vw,7rem);
+      color:white;-webkit-text-stroke:3px #333;
+      line-height:1;display:inline-block;position:relative;
+    }
+    .hb-birthday{
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(3rem,13vw,6rem);
+      color:#e53935;-webkit-text-stroke:3px #333;
+      line-height:1;display:block;
+    }
+    .date-badge{
+      display:inline-flex;align-items:center;gap:10px;
+      background:linear-gradient(135deg,#ff6b6b,#feca57);
+      color:#fff;
+      font-family:'Fredoka One',cursive;font-size:1.2rem;
+      padding:10px 30px;border-radius:50px;margin-top:15px;
+      box-shadow:0 4px 15px rgba(255,107,107,0.4);
+    }
+    .profile-wrap{margin-top:30px;position:relative;width:180px;height:180px;}
+    .profile-ring{
+      position:absolute;inset:-6px;border-radius:50%;
+      background:conic-gradient(#ff6b6b,#feca57,#48dbfb,#ff9ff3,#ff6b6b);
+      animation:spin2 4s linear infinite;
+    }
+    @keyframes spin2{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+    .profile-ring2{position:absolute;inset:-3px;border-radius:50%;background:#fff9c4;}
+    .profile-circle{
+      position:relative;z-index:1;
+      width:180px;height:180px;border-radius:50%;overflow:hidden;
+    }
+    .profile-circle img{width:100%;height:100%;object-fit:cover;}
+    .heart-float{
+      position:absolute;font-size:1.2rem;
+      animation:floatHeart 2s ease-in-out infinite;
+    }
+    @keyframes floatHeart{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-10px) scale(1.2);}}
+    .msg-card{
+      margin-top:30px;width:90%;max-width:500px;
+      background:rgba(255,255,255,0.85);
+      backdrop-filter:blur(10px);
+      border-radius:25px;padding:30px 25px;
+      box-shadow:0 8px 30px rgba(255,107,107,0.2);
+      border:2px solid rgba(255,107,107,0.3);position:relative;
+    }
+    .msg-card::before{
+      content:'💌';position:absolute;top:-20px;left:50%;
+      transform:translateX(-50%);font-size:2rem;
+      background:white;padding:0 10px;
+    }
+    .msg-text{
+      font-family:'Tajawal',sans-serif;font-size:1.15rem;
+      color:#5d4037;line-height:2.2;text-align:center;font-weight:500;
+    }
+    .msg-text .hl{
+      background:linear-gradient(135deg,#ff6b6b,#feca57);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      font-weight:900;font-size:1.25rem;
+    }
+    .msg-hearts{text-align:center;font-size:1.5rem;margin-top:15px;letter-spacing:5px;animation:heartbeat2 1.5s ease infinite;}
+    @keyframes heartbeat2{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="scene">
+  <!-- CAKE -->
+  <div id="cakeWrap">
+    <svg id="cakeSvg" viewBox="0 0 160 180" width="160" height="180" xmlns="http://www.w3.org/2000/svg">
+      <rect x="74" y="28" width="12" height="32" rx="3" fill="#ffe0f0"/>
+      <g id="flame">
+        <ellipse cx="80" cy="24" rx="5" ry="8" fill="#FFA726"/>
+        <ellipse cx="80" cy="26" rx="3" ry="5" fill="#FFF176"/>
+      </g>
+      <rect x="30" y="60" width="100" height="38" rx="6" fill="#5d3a1a"/>
+      <rect x="38" y="56" width="10" height="18" rx="5" fill="white"/>
+      <rect x="55" y="54" width="10" height="22" rx="5" fill="white"/>
+      <rect x="72" y="55" width="10" height="20" rx="5" fill="white"/>
+      <rect x="89" y="53" width="10" height="24" rx="5" fill="white"/>
+      <rect x="106" y="56" width="10" height="17" rx="5" fill="white"/>
+      <rect x="30" y="56" width="100" height="12" rx="6" fill="white"/>
+      <rect x="20" y="98" width="120" height="50" rx="8" fill="#4a2c0a"/>
+      <rect x="20" y="98" width="120" height="10" rx="5" fill="#d7ccc8"/>
+      <ellipse cx="80" cy="150" rx="70" ry="8" fill="#f8bbd0"/>
+    </svg>
+  </div>
+
+  <div class="bday-text">Happy 18th Birthday!</div>
+  <div class="name-text">Dina 🌸</div>
+
+  <div id="countWrap">
+    <div id="countLabel">✨ make a wish in...</div>
+    <div id="countNum">5</div>
+  </div>
+
+  <button id="blowBtn" onclick="blowCandle()">💨 طفي الشمعه يا ديناا</button>
+
+  <div id="wishSection">
+    <h2>🌟 اتمني امنيه يا ديناتي 🌟</h2>
+    <textarea id="wishInput" placeholder="اكتبي امنيتك هنا... ✨"></textarea>
+    <button id="sendBtn" onclick="sendWish()">يارب تتحقق 🤲</button>
+    <div id="wishDone">🌙 امنيتك وصلت للنجوم ✨<br><small style="font-size:1rem;color:#880e4f">كل سنه وانتي معايا يا ديناتي 💗</small></div>
+  </div>
+</div>
+
+<button id="musicBtn" onclick="toggleMusic()">🎵</button>
+
+<!-- الفويس بتاعك أولاً، بعدين أغنية نانسي -->
+<audio id="audio1">
+  <source src="voice-message.ogg" type="audio/ogg"/>
+</audio>
+<audio id="audio2">
+  <source src="new nancy ajram 3id milad - عيد ميلاد الليلة مين - نانسي عجرم.mp3" type="audio/mpeg"/>
+</audio>
+
+<!-- PAGE 2 -->
+<div id="page2">
+  <div class="bunting">
+    <svg viewBox="0 0 800 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="10" x2="800" y2="10" stroke="#feca57" stroke-width="2"/>
+      <polygon points="50,10 70,10 60,40" fill="#ff6b6b"/>
+      <polygon points="100,10 120,10 110,40" fill="#feca57"/>
+      <polygon points="150,10 170,10 160,40" fill="#48dbfb"/>
+      <polygon points="200,10 220,10 210,40" fill="#ff9ff3"/>
+      <polygon points="250,10 270,10 260,40" fill="#54a0ff"/>
+      <polygon points="300,10 320,10 310,40" fill="#ff6b6b"/>
+      <polygon points="350,10 370,10 360,40" fill="#feca57"/>
+      <polygon points="400,10 420,10 410,40" fill="#48dbfb"/>
+      <polygon points="450,10 470,10 460,40" fill="#ff9ff3"/>
+      <polygon points="500,10 520,10 510,40" fill="#54a0ff"/>
+      <polygon points="550,10 570,10 560,40" fill="#ff6b6b"/>
+      <polygon points="600,10 620,10 610,40" fill="#feca57"/>
+      <polygon points="650,10 670,10 660,40" fill="#48dbfb"/>
+      <polygon points="700,10 720,10 710,40" fill="#ff9ff3"/>
+      <polygon points="750,10 770,10 760,40" fill="#54a0ff"/>
+    </svg>
+  </div>
+  <div class="hb-wrap">
+    <div style="position:relative;display:inline-block;">
+      <span class="hb-happy">Happy</span>
+      <span style="position:absolute;top:-20px;right:-30px;font-size:2.5rem;transform:rotate(20deg);">🎉</span>
+    </div>
+    <span class="hb-birthday">Birthday</span>
+  </div>
+  <div class="date-badge"><span>⭐</span> 26 JUNE <span>⭐</span></div>
+  <div class="profile-wrap">
+    <div class="profile-ring"></div>
+    <div class="profile-ring2"></div>
+    <div class="profile-circle">
+      <img src="Screenshot_2026-06-27-14-36-32-109_com.whatsapp-edit.jpg" alt="Dina"/>
+    </div>
+    <div class="heart-float" style="top:-10px;left:-5px;animation-delay:0s">💗</div>
+    <div class="heart-float" style="top:-10px;right:-5px;animation-delay:.5s">💖</div>
+    <div class="heart-float" style="bottom:-5px;left:-10px;animation-delay:1s">💕</div>
+    <div class="heart-float" style="bottom:-5px;right:-10px;animation-delay:1.5s">💗</div>
+  </div>
+  <div class="msg-card">
+    <p class="msg-text">
+      كل سنه وانتي طيبه <span class="hl">ي احلا واجمل بنت عرفتها ف حياتي</span><br>
+      كل سنه وانتي معايا<br>
+      واشوفك ديما بتكبري قدامي<br>
+      وبتحققي كل اللي نفسك فيه ✨<br>
+      ويارب اشوفك احلا وانجح واحده ف الدنيااا 🤲<br><br>
+      <span style="font-size:1.4rem;font-weight:900;color:#e53935;font-family:'Tajawal',sans-serif;">بحبك يا دندونتيي 💝</span>
+    </p>
+    <div class="msg-hearts">💗 💖 💗 💖 💗</div>
+  </div>
+</div>
+
+<script>
+// CONFETTI
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+
+const COLORS=['#e91e63','#f06292','#ffffff','#b71c1c','#ff80ab','#fce4ec','#c2185b','#ff4081'];
+let pieces=[];
+
+function spawnPiece(x,y){
+  pieces.push({
+    x:x??Math.random()*canvas.width,
+    y:y??-10,
+    w:Math.random()*10+4,
+    h:Math.random()*6+3,
+    color:COLORS[Math.floor(Math.random()*COLORS.length)],
+    rot:Math.random()*360,
+    rotSpeed:(Math.random()-0.5)*8,
+    vx:(Math.random()-0.5)*3,
+    vy:Math.random()*3+2,
+    alpha:1
+  });
+}
+
+function spawnRain(){
+  if(pieces.length<120) spawnPiece();
+  setTimeout(spawnRain,80);
+}
+spawnRain();
+
+function animateCanvas(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces=pieces.filter(p=>p.alpha>0);
+  pieces.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.rot+=p.rotSpeed;
+    if(p.y>canvas.height) p.alpha=0;
+    ctx.save();
+    ctx.globalAlpha=p.alpha;
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot*Math.PI/180);
+    ctx.fillStyle=p.color;
+    ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ctx.restore();
+  });
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+// COUNTDOWN
+let count=5;
+const countEl=document.getElementById('countNum');
+const blowBtn=document.getElementById('blowBtn');
+const countWrap=document.getElementById('countWrap');
+
+const timer=setInterval(()=>{
+  count--;
+  countEl.style.transform='scale(1.3)';
+  setTimeout(()=>countEl.style.transform='scale(1)',200);
+  if(count<=0){
+    clearInterval(timer);
+    countEl.textContent='💨';
+    setTimeout(()=>{
+      countWrap.style.display='none';
+      blowBtn.style.display='block';
+    },400);
+  } else {
+    countEl.textContent=count;
+  }
+},1000);
+
+// BLOW CANDLE
+function blowCandle(){
+  document.getElementById('flame').style.display='none';
+  blowBtn.style.display='none';
+  startMusic();
+  for(let i=0;i<60;i++){
+    setTimeout(()=>spawnPiece(
+      canvas.width/2+(Math.random()-0.5)*200,
+      canvas.height/3
+    ),i*20);
+  }
+  setTimeout(()=>document.getElementById('wishSection').classList.add('show'),700);
+}
+
+// SEND WISH
+function sendWish(){
+  const v=document.getElementById('wishInput').value.trim();
+  if(!v) return;
+  document.getElementById('wishInput').style.display='none';
+  document.getElementById('sendBtn').style.display='none';
+  document.getElementById('wishDone').style.display='block';
+  for(let i=0;i<80;i++) setTimeout(()=>spawnPiece(),i*30);
+  setTimeout(()=>showPage2(), 2500);
+}
+
+// PAGE 2
+function showPage2(){
+  document.getElementById('scene').style.display='none';
+  document.getElementById('page2').classList.add('show');
+}
+
+// MUSIC — فويس أول، بعدين نانسي
+let playing=false;
+const a1=document.getElementById('audio1');
+const a2=document.getElementById('audio2');
+
+a1.addEventListener('ended',()=>{
+  a2.currentTime=20;
+  a2.play().catch(()=>{});
+  document.getElementById('musicBtn').textContent='🔊';
+});
+
+function startMusic(){
+  a1.play().catch(()=>{});
+  playing=true;
+  document.getElementById('musicBtn').textContent='🔊';
+}
+
+function toggleMusic(){
+  if(playing){
+    a1.pause(); a2.pause();
+    document.getElementById('musicBtn').textContent='🎵';
+    playing=false;
+  } else {
+    if(a1.ended) a2.play().catch(()=>{});
+    else a1.play().catch(()=>{});
+    document.getElementById('musicBtn').textContent='🔊';
+    playing=true;
+  }
+}
+</script>
+</body>
+</html>
